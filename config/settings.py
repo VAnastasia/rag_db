@@ -1,0 +1,77 @@
+"""
+Configuration module for RAG Vector Demo project.
+Loads environment variables and provides centralized settings.
+"""
+
+import os
+from typing import Optional
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+
+class Settings:
+    """Centralized configuration settings for the RAG application."""
+    
+    # ProxyAPI Configuration (OpenAI-compatible proxy)
+    PROXYAPI_API_KEY: str = os.getenv("PROXYAPI_API_KEY", "")
+    PROXYAPI_BASE_URL: str = os.getenv("PROXYAPI_BASE_URL", "")
+    EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "text-embedding-3-large")
+    EMBEDDING_DIMENSION: int = int(os.getenv("EMBEDDING_DIMENSION", "3072"))
+    
+    # Pinecone Configuration
+    PINECONE_API_KEY: str = os.getenv("PINECONE_API_KEY", "")
+    PINECONE_ENVIRONMENT: str = os.getenv("PINECONE_ENVIRONMENT", "")
+    PINECONE_INDEX_NAME: str = os.getenv("PINECONE_INDEX_NAME", "rag-demo-index")
+    
+    # Weaviate Configuration
+    WEAVIATE_URL: str = os.getenv("WEAVIATE_URL", "http://localhost:8080")
+    WEAVIATE_API_KEY: Optional[str] = os.getenv("WEAVIATE_API_KEY")
+    WEAVIATE_CLASS_NAME: str = "RAGDocument"
+    
+    
+    @classmethod
+    def validate(cls) -> bool:
+        """
+        Validate that all required configuration values are present.
+        
+        Returns:
+            bool: True if all required settings are present, False otherwise.
+        """
+        required_fields = {
+            "PROXYAPI_API_KEY": cls.PROXYAPI_API_KEY,
+            "PROXYAPI_BASE_URL": cls.PROXYAPI_BASE_URL,
+            "PINECONE_API_KEY": cls.PINECONE_API_KEY,
+            "PINECONE_ENVIRONMENT": cls.PINECONE_ENVIRONMENT,
+            "WEAVIATE_URL": cls.WEAVIATE_URL,
+        }
+        
+        missing_fields = [
+            field for field, value in required_fields.items() 
+            if not value
+        ]
+        
+        if missing_fields:
+            print(f"⚠️  Missing required configuration fields: {', '.join(missing_fields)}")
+            return False
+        
+        return True
+    
+    @classmethod
+    def print_config(cls) -> None:
+        """Print current configuration (without exposing sensitive data)."""
+        print("=" * 60)
+        print("RAG Vector Demo - Configuration")
+        print("=" * 60)
+        print(f"ProxyAPI Model: {cls.EMBEDDING_MODEL}")
+        print(f"Embedding Dimension: {cls.EMBEDDING_DIMENSION}")
+        print(f"Pinecone Index: {cls.PINECONE_INDEX_NAME}")
+        print(f"Weaviate URL: {cls.WEAVIATE_URL}")
+        print(f"Weaviate Class: {cls.WEAVIATE_CLASS_NAME}")
+        print("=" * 60)
+
+
+# Create a singleton instance
+settings = Settings()
+
